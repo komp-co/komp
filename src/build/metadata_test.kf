@@ -138,7 +138,7 @@ fun only_the_crate_asked_about_is_a_member(): void {
 fun a_crate_names_its_dependencies_by_crate_name(): void {
     val metadata = project_metadata(lone_project().as_str())
     val deps = crate_fields(&metadata.json, "deps")
-    assert_eq(deps.as_str().ends_with(",md_util,"), true, "the root's deps")
+    assert_eq(deps.as_str().ends_with(",std md_util,"), true, "the root's deps, std first")
 }
 
 @test
