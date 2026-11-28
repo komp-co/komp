@@ -63,7 +63,7 @@ fun BuildGraph.graph_names(): String {
 fun diamond_orders_dependencies_first_and_deduplicates(): void {
     write_diamond()
     val g = build_crate_graph(scratch_path("kf_g_app"), false)
-    assert_eq(g.graph_names().as_str(), "core,alloc,glibc_fx,gliba_fx,glibb_fx,gapp_fx", "stdlib and shared deps appear once before dependents")
+    assert_eq(g.graph_names().as_str(), "core,alloc,std,glibc_fx,gliba_fx,glibb_fx,gapp_fx", "stdlib and shared deps appear once before dependents")
 }
 
 @test
@@ -85,10 +85,8 @@ fun diamond_graph_is_acyclic(): void {
 fun root_records_direct_dependency_names(): void {
     write_diamond()
     val g = build_crate_graph(scratch_path("kf_g_app"), false)
-    val root = *g.crates.at(g.crates.size() - 1)
-    val two = root.deps.size() == 2
-    val named = root.deps.at(0).as_str() == "gliba_fx"
-    assert_eq(two && named, true, "direct deps carry manifest crate names in order")
+    val root = g.crates.at(g.crates.size() - 1)
+    assert_eq(joined(&root.deps).as_str(), "std,gliba_fx,glibb_fx", "std, then the manifest's crate names in order")
 }
 
 @test
@@ -143,5 +141,5 @@ fun a_crate_loads_its_whole_closure_dependencies_first(): void {
     write_diamond()
     val g = build_crate_graph(scratch_path("kf_g_app"), false)
     val app = g.crates.at(g.crates.size() - 1)
-    assert_eq(joined(&app.loads).as_str(), "core,alloc,glibc_fx,gliba_fx,glibb_fx", "every reached crate, in graph order")
+    assert_eq(joined(&app.loads).as_str(), "core,alloc,std,glibc_fx,gliba_fx,glibb_fx", "every reached crate, in graph order")
 }
